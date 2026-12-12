@@ -1,0 +1,7 @@
+node_modules/
+target/
+apps/desktop/dist/
+apps/desktop/src-tauri/gen/
+*.vgbackup
+*.tmp.*
+.DS_Store

@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/vanguard-protocol",
+  "crates/vanguard-scene",
+  "crates/vanguard-project",
+  "crates/vanguard-rendering",
+  "crates/vanguard-engine-core",
+  "crates/vanguard-engine",
+  "apps/browser-preview",
+  "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+license = "MIT"
+repository = "https://github.com/christianthompson1/Vanguard-Studio"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+uuid = { version = "1.11", features = ["v4", "serde"] }
+bevy = "0.20.1"
+vanguard-protocol = { path = "crates/vanguard-protocol" }
+vanguard-scene = { path = "crates/vanguard-scene" }
+vanguard-project = { path = "crates/vanguard-project" }
+vanguard-rendering = { path = "crates/vanguard-rendering" }
+vanguard-engine-core = { path = "crates/vanguard-engine-core" }

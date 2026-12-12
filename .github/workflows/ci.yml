@@ -1,0 +1,140 @@
+name: Vanguard Studio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend-and-protocol:
+    name: Frontend & Protocol (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vanguard-frontend-dist
+          path: apps/desktop/dist
+
+  rust-and-native:
+    name: Rust & Native Desktop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux Tauri 2 & Bevy system libraries
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libxdo-dev \
+            libssl-dev \
+            libasound2-dev \
+            libudev-dev \
+            libx11-dev \
+            libwayland-dev \
+            pkg-config
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - run: npm install
+      - run: npm run build
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Run protocol, scene, and project unit tests
+        run: cargo test -p vanguard-protocol -p vanguard-scene -p vanguard-project
+
+      - name: Check shared engine core and browser host crates
+        run: cargo check -p vanguard-engine-core -p vanguard-browser-wasm
+
+      - name: Build native Bevy engine binary
+        run: cargo build -p vanguard-engine
+
+      - name: Check Tauri 2 desktop host crate
+        run: cargo check -p vanguard-desktop-host
+
+      - name: Upload vanguard-engine artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanguard-engine-${{ matrix.os }}
+          path: |
+            target/debug/vanguard-engine
+            target/debug/vanguard-engine.exe
+          if-no-files-found: warn
+
+  wasm-build:
+    name: Bevy WebGL2 Browser Preview (wasm32)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm32
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Build Bevy WebGL2 WASM crate
+        run: |
+          rustc --version
+          cargo build -p vanguard-browser-wasm --release --target wasm32-unknown-unknown
+
+      - name: Install matching wasm-bindgen-cli and generate JS/WASM bindings
+        run: |
+          WASM_BINDGEN_VER=$(grep -A2 'name = "wasm-bindgen"' Cargo.lock | grep 'version =' | head -n1 | cut -d '"' -f2)
+          echo "Detected wasm-bindgen version: $WASM_BINDGEN_VER"
+          cargo install wasm-bindgen-cli --version "$WASM_BINDGEN_VER" --locked
+          mkdir -p apps/desktop/public/wasm
+          wasm-bindgen \
+            --target web \
+            --out-dir apps/desktop/public/wasm \
+            --out-name vanguard_browser_wasm \
+            target/wasm32-unknown-unknown/release/vanguard_browser_wasm.wasm
+          ls -lh apps/desktop/public/wasm
+
+      - run: npm install
+      - run: npm run build
+      - name: Verify final Vite dist includes non-HTML Bevy WASM assets
+        run: node scripts/verify-browser-dist.mjs apps/desktop/dist
+
+      - name: Upload Browser Preview (Vite + Bevy WASM) artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanguard-browser-preview-dist
+          path: apps/desktop/dist
+

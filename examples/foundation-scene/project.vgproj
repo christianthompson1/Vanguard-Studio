@@ -1,0 +1,23 @@
+{
+  "formatVersion": "vanguard.project/1.0",
+  "projectId": "a72c5e61-0e98-401d-937e-8e56bb14f001",
+  "name": "Foundation Stage",
+  "engineCompatibility": {
+    "minEngineVersion": "0.1.0",
+    "recommendedBevy": "0.20.1",
+    "protocolVersion": "1.0.0"
+  },
+  "activeScene": "scenes/foundation.vgscene",
+  "scenes": ["scenes/foundation.vgscene"],
+  "assets": [],
+  "settings": {
+    "unitScaleMeters": 1.0,
+    "upAxis": "Y",
+    "defaultClearColor": [0.06, 0.065, 0.075, 1.0]
+  },
+  "metadata": {
+    "author": "Vanguard Studio",
+    "createdUtc": "2026-12-10T00:00:00Z",
+    "modifiedUtc": "2026-12-10T00:00:00Z"
+  }
+}

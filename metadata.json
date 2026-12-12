@@ -1,0 +1,5 @@
+{
+  "name": "Vanguard Studio",
+  "description": "Desktop 3D creation, game development, animation, and virtual production environment powered by Tauri 2, React, Rust, and Bevy.",
+  "requestFramePermissions": []
+}

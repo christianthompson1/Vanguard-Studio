@@ -1,0 +1,16 @@
+[package]
+name = "vanguard-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "vanguard-engine"
+path = "src/main.rs"
+
+[dependencies]
+bevy.workspace = true
+serde_json.workspace = true
+vanguard-protocol.workspace = true
+vanguard-engine-core.workspace = true
